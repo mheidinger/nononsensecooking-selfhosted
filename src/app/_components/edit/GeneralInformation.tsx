@@ -1,10 +1,11 @@
 import { mdiClose } from "@mdi/js";
 import Icon from "@mdi/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useFilePicker } from "use-file-picker";
 import { Diet } from "~/models/Diet";
 import { type BaseRecipe } from "~/models/Recipe";
+import { MAX_RECIPE_IMAGE_MIB } from "~/models/recipeImageLimits";
 import Button from "../inputs/Button";
 import GroupedInput from "../inputs/GroupedInput";
 import Input from "../inputs/Input";
@@ -18,6 +19,8 @@ import styles from "./GeneralInformation.module.css";
 type Props = {
   recipe: BaseRecipe;
   setRecipe: (recipe: BaseRecipe) => void;
+  recipeImageFile?: File;
+  invalidImageSize: boolean;
   setRecipeImageFile: (file?: File) => void;
   availableTags: string[];
 };
@@ -25,6 +28,8 @@ type Props = {
 export default function GeneralInformation({
   recipe,
   setRecipe,
+  recipeImageFile,
+  invalidImageSize,
   setRecipeImageFile,
   availableTags,
 }: Props) {
@@ -39,21 +44,13 @@ export default function GeneralInformation({
     ));
   }, [t]);
 
-  const {
-    openFilePicker,
-    plainFiles,
-    clear: clearFile,
-  } = useFilePicker({
+  const { openFilePicker, clear: clearFile } = useFilePicker({
     accept: ".jpg",
     readFilesContent: false,
     multiple: false,
+    onFilesSelected: ({ plainFiles }) => setRecipeImageFile(plainFiles?.[0]),
+    onClear: () => setRecipeImageFile(),
   });
-
-  const selectedFile = plainFiles.length > 0 ? plainFiles[0] : undefined;
-
-  useEffect(() => {
-    setRecipeImageFile(selectedFile);
-  }, [setRecipeImageFile, selectedFile]);
 
   return (
     <>
@@ -152,13 +149,21 @@ export default function GeneralInformation({
             onClick={() => openFilePicker()}
             className={styles.fileSelector}
           >
-            {selectedFile?.name ?? tr("edit.fileSelect")}
+            {recipeImageFile?.name ??
+              tr("edit.fileSelect", { max: MAX_RECIPE_IMAGE_MIB })}
           </span>
           <Button variant="remove" onClick={() => clearFile()}>
             <Icon path={mdiClose} size={0.8} />
           </Button>
         </GroupedInput>
       </InputRow>
+      {invalidImageSize && (
+        <InputRow>
+          <span role="alert">
+            {tr("edit.imageSizeError", { max: MAX_RECIPE_IMAGE_MIB })}
+          </span>
+        </InputRow>
+      )}
       <InputRow>
         <InputLabel width="30%">{tr("edit.tags")}</InputLabel>
         <TagSelect

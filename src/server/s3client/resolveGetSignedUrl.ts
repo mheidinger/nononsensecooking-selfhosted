@@ -9,6 +9,12 @@ import { formatUrl } from "@aws-sdk/util-format-url";
 import { type HttpRequest } from "@smithy/types";
 import NodeCache from "node-cache";
 
+const UPLOAD_URL_TTL_SECONDS = 300;
+
+type SignedUrlOptions =
+  | { operation: "get"; expiresIn?: number }
+  | { operation: "put"; contentLength: number };
+
 async function signRequest(
   signer: S3RequestPresigner,
   request: HttpRequest,
@@ -24,10 +30,10 @@ async function getSignedUrl(
   cache: NodeCache,
   bucket: string,
   key: string,
-  allowedOperation: "get" | "put",
-  expireIn?: number,
+  options: SignedUrlOptions,
 ): Promise<string> {
-  if (expireIn) {
+  const cacheTTL = options.operation === "get" ? options.expiresIn : undefined;
+  if (cacheTTL) {
     const cachedUrl = cache.get<string>(key);
     if (cachedUrl) {
       console.log("Using cached signed URL for ", key);
@@ -36,20 +42,25 @@ async function getSignedUrl(
   }
 
   const command =
-    allowedOperation === "put"
+    options.operation === "put"
       ? new PutObjectCommand({
           Bucket: bucket,
           Key: key,
+          // Bind the URL to this byte count; browsers set Content-Length for File bodies.
+          ContentLength: options.contentLength,
         })
       : new GetObjectCommand({
           Bucket: bucket,
           Key: key,
         });
   const request = await createRequest(client, command);
-  const signedUrl = await signRequest(signer, request, expireIn);
-
-  if (expireIn) {
-    cache.set(key, signedUrl, expireIn);
+  const signedUrl = await signRequest(
+    signer,
+    request,
+    options.operation === "put" ? UPLOAD_URL_TTL_SECONDS : options.expiresIn,
+  );
+  if (cacheTTL) {
+    cache.set(key, signedUrl, cacheTTL);
   }
 
   return signedUrl;
