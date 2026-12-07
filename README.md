@@ -42,6 +42,8 @@ There are a few required environment variables to configure the S3 access (or an
 - S3_ENDPOINT: Endpoint to connect to, optional if AWS is used
 - S3_DOMAIN: Domain of the bucket, required for images to load from the bucket (e.g. `s3.eu-central-1.amazonaws.com`)
 
+Each recipe can have one image of up to 25 MiB. Uploads go directly from the browser to the bucket; the app issues a five-minute upload URL signed for the selected file's exact byte count. S3-compatible storage and any proxy in front of it must preserve and verify that signed `Content-Length` header.
+
 Additionally the bucket requires the CORS setup to allow image uploads.
 The following is an example CORS configuration for an AWS S3 bucket:
 

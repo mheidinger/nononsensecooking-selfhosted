@@ -60,25 +60,32 @@ async function getRecipeImageUrl(id: string): Promise<string | null> {
     optimizeImage(id);
   }
 
-  return await s3Client.getSignedUrl(
-    imagePath,
-    "get",
-    SIGNED_IMAGE_URL_TTL * 1.2,
-  );
+  return await s3Client.getSignedUrl(imagePath, {
+    operation: "get",
+    expiresIn: SIGNED_IMAGE_URL_TTL * 1.2,
+  });
 }
 
 export async function createRecipe(
   id: string,
   recipe: BaseRecipe,
   allowExisting: boolean,
-): Promise<string> {
+  imageSize?: number,
+) {
   const key = getPathForRecipe(id);
   const alreadyExists = await s3Client.fileExists(key);
   if (alreadyExists && !allowExisting) {
     throw new Error("recipe id (name) already exists");
   }
+  const imagePutURL =
+    imageSize === undefined
+      ? null
+      : await s3Client.getSignedUrl(getPathForImage(id), {
+          operation: "put",
+          contentLength: imageSize,
+        });
   await s3Client.uploadFile(key, JSON.stringify(recipe));
-  return s3Client.getSignedUrl(getPathForImage(id), "put");
+  return imagePutURL;
 }
 
 export async function deleteRecipe(id: string) {
