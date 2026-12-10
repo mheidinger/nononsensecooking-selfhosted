@@ -135,15 +135,25 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: publish
+    permissions:
+      id-token: write
 
     steps:
-      # https://github.com/distributhor/workflow-webhook
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:gha
+          ping: ${{ env.PRIVATE_REGISTRY }}
+
       - name: Deploy
         uses: distributhor/workflow-webhook@2381f0e9c7b6bf061fb1405bd0804b8706116369 # v3.0.8
         with:
           webhook_type: "json-extended"
           webhook_url: ${{ secrets.WEBHOOK_URL }}
           webhook_secret: ${{ secrets.WEBHOOK_SECRET }}
+
       - name: Deploy Second Instance
         uses: distributhor/workflow-webhook@2381f0e9c7b6bf061fb1405bd0804b8706116369 # v3.0.8
         with:
