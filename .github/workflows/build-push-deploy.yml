@@ -29,20 +29,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Connect to Tailscale
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
-        with:
-          oauth-client-id: ${{ secrets.TS_CLIENT_ID }}
-          audience: ${{ secrets.TS_AUDIENCE }}
-          tags: tag:gha
-          ping: ${{ env.PRIVATE_REGISTRY }}
-
-      # https://github.com/docker/setup-buildx-action
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # https://github.com/docker/build-push-action
+      - name: Build platform image
+        id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          # Let the BuildKit container use the runner's Tailnet connection.
-          driver-opts: network=host
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=oci,dest=${{ runner.temp }}/image,tar=false
+          cache-from: type=gha,scope=image-${{ matrix.arch }}
+          cache-to: type=gha,scope=image-${{ matrix.arch }},mode=max,ignore-error=true
 
       # https://github.com/docker/login-action
       - name: Log into GitHub container registry
@@ -51,6 +50,21 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push platform image to GitHub container registry by digest
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          skopeo copy --all --preserve-digests \
+            "oci:$RUNNER_TEMP/image" "docker://$GHCR_IMAGE@${DIGEST:?}"
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:gha
+          ping: ${{ env.PRIVATE_REGISTRY }}
 
       - &registry-login
         name: Log into private container registry
@@ -63,16 +77,12 @@ jobs:
               input: Buffer.from(token),
             });
 
-      # https://github.com/docker/build-push-action
-      - name: Build and push platform image by digest
-        id: image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          platforms: linux/${{ matrix.arch }}
-          outputs: type=image,"name=${{ env.GHCR_IMAGE }},${{ env.PRIVATE_REGISTRY }}/${{ env.PRIVATE_REPOSITORY }}",push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=image-${{ matrix.arch }}
-          cache-to: type=gha,scope=image-${{ matrix.arch }},mode=max,ignore-error=true
+      - name: Push platform image to private container registry by digest
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          skopeo copy --all --preserve-digests \
+            "oci:$RUNNER_TEMP/image" "docker://$PRIVATE_REGISTRY/$PRIVATE_REPOSITORY@${DIGEST:?}"
 
       - name: Record image digest
         env:
@@ -125,7 +135,7 @@ jobs:
         run: |
           amd64_digest=$(<"$RUNNER_TEMP/image-digests/amd64.digest")
           arm64_digest=$(<"$RUNNER_TEMP/image-digests/arm64.digest")
-          for image in "$GHCR_IMAGE" "$PRIVATE_REGISTRY/$PRIVATE_REPOSITORY"; do
+          for image in "$PRIVATE_REGISTRY/$PRIVATE_REPOSITORY" "$GHCR_IMAGE"; do
             docker buildx imagetools create \
               --tag "$image:$GITHUB_SHA" \
               --tag "$image:latest" \
