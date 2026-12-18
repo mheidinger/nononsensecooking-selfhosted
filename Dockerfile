@@ -1,16 +1,14 @@
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN corepack enable
-RUN pnpm i --frozen-lockfile
+RUN npm install --global --ignore-scripts "$(node -p 'require("./package.json").packageManager')" \
+    && pnpm install --frozen-lockfile
 
-FROM base AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+FROM deps AS builder
 COPY . .
 
 ENV NODE_ENV=production
@@ -18,7 +16,6 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV SKIP_ENV_VALIDATION=1
 ENV S3_DOMAIN="REPLACE_ME_S3_DOMAIN"
 
-RUN corepack enable
 RUN pnpm run build
 
 FROM base AS runner

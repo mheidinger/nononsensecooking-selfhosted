@@ -60,10 +60,9 @@ The following is an example CORS configuration for an AWS S3 bucket:
 
 ## Contributing
 
-Use Node.js 24 (the exact version is pinned in `.nvmrc`) and run `corepack enable` to use the pnpm version pinned in `package.json`.
+[Install standalone pnpm](https://pnpm.io/installation#using-a-standalone-script), then run `pnpm install`. pnpm uses the version pinned in `package.json` and installs the Node.js version declared in `devEngines.runtime`. Use `pnpm run` or `pnpm exec` to run commands with that Node.js version.
 
-To run the service locally, first run `pnpm install`.
-Then start a local MinIO server for the data and configure it like described above.
+To run the service locally, start a local MinIO server for the data and configure it like described above.
 
 Use [the env file](.env.local.example) as template, rename it to `.env.local` and fill with your values.
 Finally run `pnpm dev` and head to `http://localhost:3000`!
