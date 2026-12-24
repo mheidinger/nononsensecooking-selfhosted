@@ -244,7 +244,7 @@ importers:
         version: 4.17.4(@swc/helpers@0.5.24)(@types/react@19.3.4)(next@16.5.3(@babel/core@7.29.7)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       next-safe-action:
         specifier: ^8.7.3
-        version: 8.7.4(next@16.5.3(@babel/core@7.29.7)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 8.7.5(next@16.5.3(@babel/core@7.29.7)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       nextjs-toploader:
         specifier: ^3.9.17
         version: 3.9.17(next@16.5.3(@babel/core@7.29.7)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2462,8 +2462,8 @@ packages:
       '@types/react':
         optional: true
 
-  next-safe-action@8.7.4:
-    resolution: {integrity: sha512-wwDgFW+VjzwusjtlehLV2h6OBL9/IUGqIWmjCOUrlNoh7AjTdzXM08Zi3MX6ucSzrUOI68xN1O5f1nJWAT7vcA==}
+  next-safe-action@8.7.5:
+    resolution: {integrity: sha512-HYHn7JZCEhwBMO3wFmKzKhxIi8Eru/jaX5KCvf1lU65cIWTkLgzFwUp8t3RI8I1JXWofVDJnVg+mXmhf35rF2g==}
     engines: {node: '>=18.17'}
     peerDependencies:
       next: '>= 14.0.0'
@@ -5362,7 +5362,7 @@ snapshots:
     transitivePeerDependencies:
       - '@swc/helpers'
 
-  next-safe-action@8.7.4(next@16.5.3(@babel/core@7.29.7)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next-safe-action@8.7.5(next@16.5.3(@babel/core@7.29.7)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       next: 16.5.3(@babel/core@7.29.7)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
