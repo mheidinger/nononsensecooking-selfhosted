@@ -284,7 +284,7 @@ importers:
     devDependencies:
       '@smithy/types':
         specifier: ^4.19.0
-        version: 4.21.0
+        version: 4.22.0
       '@types/autosize':
         specifier: ^4.0.3
         version: 4.0.3
@@ -1148,6 +1148,10 @@ packages:
 
   '@smithy/types@4.21.0':
     resolution: {integrity: sha512-4zXqqxCPZFUQ5ByaqaCrMCiaKo2aJ7df05sVEy+hdWMtDzNXIkPoy8S0ZpgYZSrBAii/3YtLAAkfq92lNeEd0g==}
+    engines: {node: '>=18.0.0'}
+
+  '@smithy/types@4.22.0':
+    resolution: {integrity: sha512-ZIa7cVLJjL65a9B7n8iQiDTWdFb9vFduXBb+Q4P7qc5JVoyuH2p1JcG2ajR88kbcdsHv3SUFsa0xZymIS5hjcg==}
     engines: {node: '>=18.0.0'}
 
   '@swc/core-darwin-arm64@1.16.20':
@@ -4005,6 +4009,10 @@ snapshots:
       tslib: 2.8.1
 
   '@smithy/types@4.21.0':
+    dependencies:
+      tslib: 2.8.1
+
+  '@smithy/types@4.22.0':
     dependencies:
       tslib: 2.8.1
 
